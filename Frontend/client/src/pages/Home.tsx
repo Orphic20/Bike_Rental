@@ -3758,6 +3758,7 @@ function AdminView() {
   const [trackerPaidAt, setTrackerPaidAt] = useState("");
   const [trackerStartedAt, setTrackerStartedAt] = useState("");
   const [trackerDueAt, setTrackerDueAt] = useState("");
+  const [trackerStatus, setTrackerStatus] = useState<Rental["status"]>("reserved");
   const [trackerSaving, setTrackerSaving] = useState(false);
   const formRef = useRef<HTMLElement>(null);
 
@@ -3916,6 +3917,7 @@ function AdminView() {
     setTrackerPaidAt(isoToLocalDateTime(booking.paid_at));
     setTrackerStartedAt(isoToLocalDateTime(rental.released_at));
     setTrackerDueAt(isoToLocalDateTime(rental.due_at));
+    setTrackerStatus(rental.status);
   };
 
   const saveTrackerEdit = async (booking: StaffBooking, rental: Rental) => {
@@ -3929,13 +3931,28 @@ function AdminView() {
     if (rental.due_at && trackerDueAt) {
       body.due_at = localDateTimeToIso(trackerDueAt);
     }
-    if (!Object.keys(body).length) {
-      toast.warning("There are no recorded times to correct yet");
+    const statusChanged = trackerStatus !== rental.status;
+    if (!Object.keys(body).length && !statusChanged) {
+      toast.warning("Nothing changed");
       return;
     }
     setTrackerSaving(true);
     try {
-      await api.updateWeeklyRental(rental.id, body);
+      if (Object.keys(body).length) {
+        await api.updateWeeklyRental(rental.id, body);
+      }
+      if (statusChanged) {
+        if (rental.status === "reserved" && trackerStatus === "active") {
+          await api.releaseBooking(booking.id);
+        } else if (
+          (rental.status === "active" || rental.status === "overdue") &&
+          trackerStatus === "returned"
+        ) {
+          await api.returnRental(rental.id);
+        } else {
+          throw new ApiError(400, "That rental status change is not allowed.");
+        }
+      }
       toast.success("Weekly tracker updated");
       setEditingTrackerId(null);
       reloadReservations();
@@ -4400,6 +4417,27 @@ function AdminView() {
                             disabled={!rental.due_at || trackerSaving}
                             onChange={(event) => setTrackerDueAt(event.target.value)}
                           />
+                        </label>
+                        <label className="admin-field">
+                          <span>Rental status</span>
+                          <select
+                            className="admin-input"
+                            value={trackerStatus}
+                            disabled={trackerSaving || rental.status === "returned"}
+                            onChange={(event) =>
+                              setTrackerStatus(event.target.value as Rental["status"])
+                            }
+                          >
+                            <option value={rental.status}>
+                              {RENTAL_STATUS_LABELS[rental.status]}
+                            </option>
+                            {rental.status === "reserved" && (
+                              <option value="active">Active</option>
+                            )}
+                            {(rental.status === "active" || rental.status === "overdue") && (
+                              <option value="returned">Returned</option>
+                            )}
+                          </select>
                         </label>
                         <div className="weekly-tracker-editor-actions">
                           <button
