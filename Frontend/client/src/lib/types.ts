@@ -83,6 +83,7 @@ export interface Booking {
   balance_due: string;
   payment_method: PaymentMethod;
   payment_status: PaymentStatus;
+  paid_at: string | null;
   booking_type: BookingType;
   parent_booking_id: string | null;
   rental_id: string | null;

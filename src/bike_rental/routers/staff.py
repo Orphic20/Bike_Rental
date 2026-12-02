@@ -364,6 +364,7 @@ def verify_gcash_payment(
     if body.decision == "accepted":
         booking.amount_paid = booking.total_price
         booking.payment_status = PaymentStatus.paid
+        booking.paid_at = datetime.now(timezone.utc)
     else:
         booking.payment_status = PaymentStatus.rejected
 

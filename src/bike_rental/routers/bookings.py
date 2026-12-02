@@ -55,6 +55,7 @@ def _to_read(booking: Booking, rentals: list[tuple[Rental, Bike | None]]) -> Boo
         balance_due=balance,
         payment_method=booking.payment_method,
         payment_status=booking.payment_status,
+        paid_at=booking.paid_at,
         booking_type=booking.booking_type,
         parent_booking_id=booking.parent_booking_id,
         rental_id=booking.rental_id,

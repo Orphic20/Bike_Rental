@@ -3727,7 +3727,7 @@ function AdminView() {
     error: reservationsError,
     reload: reloadReservations,
   } = reservationActivity;
-  const [screen, setScreen] = useState<"overview" | "bikes" | "users" | "audit">(
+  const [screen, setScreen] = useState<"overview" | "tracker" | "bikes" | "users" | "audit">(
     "bikes",
   );
   const [name, setName] = useState("");
@@ -3870,6 +3870,31 @@ function AdminView() {
     Math.ceil((auditLogs?.total ?? 0) / (auditLogs?.page_size ?? 25)),
   );
 
+  const weeklyTracker = useMemo(() => {
+    const rows = reservations ?? [];
+    const extensions = rows.filter((booking) => booking.booking_type === "extension");
+
+    return rows
+      .filter(
+        (booking) =>
+          booking.booking_type === "new" && booking.rate_selected === "weekly",
+      )
+      .flatMap((booking) =>
+        booking.rentals.map((rental) => ({
+          booking,
+          rental,
+          extensions: extensions
+            .filter((extension) => extension.rental_id === rental.id)
+            .sort((a, b) => (a.created_at ?? "").localeCompare(b.created_at ?? "")),
+        })),
+      )
+      .sort((a, b) =>
+        (b.rental.released_at ?? b.booking.created_at ?? "").localeCompare(
+          a.rental.released_at ?? a.booking.created_at ?? "",
+        ),
+      );
+  }, [reservations]);
+
   const patchUser = async (account: User, body: { role?: RoleName; is_active?: boolean }, label: string) => {
     setUserBusyId(account.id);
     try {
@@ -3944,6 +3969,13 @@ function AdminView() {
           onClick={() => setScreen("overview")}
         >
           <LayoutDashboard size={17} /> Business overview
+        </button>
+        <button
+          className={screen === "tracker" ? "sidebar-link active" : "sidebar-link"}
+          type="button"
+          onClick={() => setScreen("tracker")}
+        >
+          <CalendarDays size={17} /> Weekly bike tracker
         </button>
         <button
           className={screen === "bikes" ? "sidebar-link active" : "sidebar-link"}
@@ -4031,6 +4063,8 @@ function AdminView() {
                 ? `Edit ${editing.name}.`
                 : screen === "bikes"
                   ? "Bike management."
+                  : screen === "tracker"
+                    ? "Weekly bike tracker."
                   : screen === "users"
                     ? "User management."
                     : screen === "audit"
@@ -4040,6 +4074,8 @@ function AdminView() {
             <p>
               {screen === "bikes"
                 ? "Fleet list first. Open the form only when you need a new bike."
+                : screen === "tracker"
+                  ? "Follow every weekly bike from payment and release through its current due date and extensions."
                 : screen === "users"
                   ? "Promote staff, restore access, or suspend an account. You cannot demote the last admin."
                   : screen === "audit"
@@ -4063,7 +4099,7 @@ function AdminView() {
         {screen === "overview" && revenueError && (
           <AsyncNote tone="error" message={revenueError} onRetry={reloadRevenue} />
         )}
-        {screen === "overview" && reservationsError && (
+        {(screen === "overview" || screen === "tracker") && reservationsError && (
           <AsyncNote
             tone="error"
             message={reservationsError}
@@ -4197,6 +4233,91 @@ function AdminView() {
               )}
             </section>
           </>
+        )}
+
+        {screen === "tracker" && !reservationsError && (
+          <section className="admin-card weekly-tracker-card">
+            <div className="card-title-row">
+              <div>
+                <span className="micro-label">Weekly rentals · live</span>
+                <h2>Bike tracker</h2>
+              </div>
+              <Pill tone="stone">{weeklyTracker.length} bikes</Pill>
+            </div>
+
+            {reservationsLoading && !reservations ? (
+              <div className="async-note" role="status">
+                <CalendarDays size={15} />
+                <span>Loading weekly rentals…</span>
+              </div>
+            ) : weeklyTracker.length ? (
+              <div className="weekly-tracker-list">
+                {weeklyTracker.map(({ booking, rental, extensions }) => (
+                  <article className="weekly-tracker-row" key={rental.id}>
+                    <div className="weekly-tracker-bike">
+                      <span className="weekly-tracker-photo">
+                        <BikeArt
+                          type={rental.bike_type ?? "japanese"}
+                          imageUrl={rental.bike_image_url}
+                          alt={rental.bike_name ?? "Rental bike"}
+                        />
+                      </span>
+                      <div>
+                        <strong>{rental.bike_name ?? "Bike"}</strong>
+                        <span>{booking.customer_name}</span>
+                        <small>{booking.customer_email}</small>
+                      </div>
+                    </div>
+                    <dl className="weekly-tracker-dates">
+                      <div>
+                        <dt>Paid</dt>
+                        <dd>
+                          {booking.payment_status === "paid"
+                            ? formatDateTimeLabel(booking.paid_at) ?? "Paid (time unavailable)"
+                            : PAYMENT_STATUS_LABELS[booking.payment_status]}
+                        </dd>
+                      </div>
+                      <div>
+                        <dt>Started</dt>
+                        <dd>{formatDateTimeLabel(rental.released_at) ?? "Not released"}</dd>
+                      </div>
+                      <div>
+                        <dt>Current end</dt>
+                        <dd>{formatDateTimeLabel(rental.due_at) ?? "Not set"}</dd>
+                      </div>
+                      <div>
+                        <dt>Status</dt>
+                        <dd>{RENTAL_STATUS_LABELS[rental.status]}</dd>
+                      </div>
+                    </dl>
+                    <div className="weekly-tracker-extensions">
+                      <strong>
+                        Extensions {extensions.length ? `(${extensions.length})` : ""}
+                      </strong>
+                      {extensions.length ? (
+                        extensions.map((extension) => (
+                          <span key={extension.id}>
+                            {extension.rate_selected === "weekly" ? "7 days" : "1 day"} ·{" "}
+                            {PAYMENT_STATUS_LABELS[extension.payment_status]} ·{" "}
+                            {extension.extension_applied_at
+                              ? `applied ${formatDateTimeLabel(extension.extension_applied_at) ?? ""}`
+                              : "awaiting approval"}
+                          </span>
+                        ))
+                      ) : (
+                        <span>No extension requests</span>
+                      )}
+                    </div>
+                  </article>
+                ))}
+              </div>
+            ) : (
+              <div className="async-note" role="status">
+                <CalendarDays size={15} />
+                <span>No weekly bike rentals yet.</span>
+              </div>
+            )}
+          </section>
         )}
 
         {screen === "audit" && !auditError && (

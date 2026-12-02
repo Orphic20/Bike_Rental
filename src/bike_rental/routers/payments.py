@@ -1,5 +1,7 @@
 """GCash receipt verification and cash-on-pickup settlement."""
 
+from datetime import datetime, timezone
+
 from fastapi import APIRouter
 import uuid
 from fastapi import HTTPException
@@ -34,6 +36,7 @@ def cash_on_pickup(
 
     booking.amount_paid = booking.total_price
     booking.payment_status = PaymentStatus.paid
+    booking.paid_at = datetime.now(timezone.utc)
     session.add(booking)
     session.commit()
     session.refresh(booking)

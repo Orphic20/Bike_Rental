@@ -202,6 +202,9 @@ class Booking(SQLModel, table=True):
     payment_status: PaymentStatus = Field(
         sa_column=Column(EnumText(PaymentStatus), nullable=False)
     )
+    paid_at: Optional[datetime] = Field(
+        default=None, sa_column=Column(DateTime(timezone=True))
+    )
     gcash_ref_no: Optional[str] = None
     gcash_receipt_url: Optional[str] = None
 
@@ -434,6 +437,7 @@ class BookingRead(SQLModel):
     balance_due: Decimal = Field(schema_extra={"example": "250.00"})
     payment_method: PaymentMethod
     payment_status: PaymentStatus
+    paid_at: Optional[datetime] = None
     booking_type: BookingType = BookingType.new
     parent_booking_id: Optional[uuid.UUID] = None
     rental_id: Optional[uuid.UUID] = None
