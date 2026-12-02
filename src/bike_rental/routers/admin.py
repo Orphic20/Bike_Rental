@@ -1,6 +1,7 @@
 """Bike inventory management, shop open/closed toggle, users, audit log."""
 
 import uuid
+from datetime import datetime, timezone
 from decimal import Decimal
 
 from fastapi import APIRouter, HTTPException, Query, Response
@@ -12,9 +13,11 @@ from bike_rental.availability import (
     conflicting_bookings,
     current_hours_override_until,
     effective_window,
+    ensure_aware,
 )
 from bike_rental.database import SessionDep
 from bike_rental.models import (
+    AdminWeeklyRentalUpdate,
     AdminUserUpdate,
     AuditLog,
     AuditLogPageRead,
@@ -132,6 +135,89 @@ def get_revenue_report(
         by_payment_method=by_payment_method,
         by_rate=by_rate,
     )
+
+
+@router.patch("/weekly-rentals/{rental_id}", status_code=204)
+def update_weekly_rental(
+    rental_id: uuid.UUID,
+    body: AdminWeeklyRentalUpdate,
+    user: AdminUser,
+    session: SessionDep,
+) -> Response:
+    rental = session.get(Rental, rental_id)
+    if rental is None:
+        raise HTTPException(status_code=404, detail="Rental not found")
+    booking = session.get(Booking, rental.booking_id)
+    if (
+        booking is None
+        or booking.rate_selected != RateSelected.weekly
+        or booking.booking_type.value != "new"
+    ):
+        raise HTTPException(status_code=400, detail="This is not an original weekly rental")
+
+    supplied = body.model_fields_set
+    if not supplied:
+        raise HTTPException(status_code=400, detail="No tracker fields were supplied")
+    for field in supplied:
+        if getattr(body, field) is None:
+            raise HTTPException(status_code=400, detail=f"{field} cannot be empty")
+
+    paid_at = body.paid_at if "paid_at" in supplied else booking.paid_at
+    released_at = (
+        body.released_at if "released_at" in supplied else rental.released_at
+    )
+    due_at = body.due_at if "due_at" in supplied else rental.due_at
+
+    if "paid_at" in supplied and booking.payment_status != PaymentStatus.paid:
+        raise HTTPException(
+            status_code=400,
+            detail="Payment time can only be edited for a paid booking",
+        )
+    if "released_at" in supplied and rental.released_at is None:
+        raise HTTPException(
+            status_code=400,
+            detail="Release the rental before correcting its start time",
+        )
+    if "due_at" in supplied and rental.due_at is None:
+        raise HTTPException(
+            status_code=400,
+            detail="Release the rental before correcting its end time",
+        )
+    if released_at and due_at and ensure_aware(due_at) <= ensure_aware(released_at):
+        raise HTTPException(status_code=400, detail="End time must be after start time")
+
+    old_values = {
+        "paid_at": booking.paid_at.isoformat() if booking.paid_at else None,
+        "released_at": rental.released_at.isoformat() if rental.released_at else None,
+        "due_at": rental.due_at.isoformat() if rental.due_at else None,
+    }
+    if "paid_at" in supplied:
+        booking.paid_at = paid_at
+        session.add(booking)
+    if "released_at" in supplied:
+        rental.released_at = released_at
+    if "due_at" in supplied:
+        rental.due_at = due_at
+    rental.updated_at = datetime.now(timezone.utc)
+    session.add(rental)
+    session.add(
+        AuditLog(
+            actor_id=user.id,
+            action="weekly_rental_tracker_updated",
+            target_table="rentals",
+            target_id=rental.id,
+            details={
+                "old": old_values,
+                "new": {
+                    "paid_at": paid_at.isoformat() if paid_at else None,
+                    "released_at": released_at.isoformat() if released_at else None,
+                    "due_at": due_at.isoformat() if due_at else None,
+                },
+            },
+        )
+    )
+    session.commit()
+    return Response(status_code=204)
 
 
 @router.get("/audit-logs", response_model=AuditLogPageRead)

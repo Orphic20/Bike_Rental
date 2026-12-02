@@ -21,6 +21,7 @@ import type {
   SwapRequest,
   User,
   UserUpdate,
+  WeeklyRentalUpdate,
 } from "@/lib/types";
 
 const BASE_URL = (
@@ -183,6 +184,13 @@ export const api = {
 
   updateAdminUser: (id: string, body: UserUpdate) =>
     request<User>(`/admin/users/${id}`, { method: "PATCH", body, auth: true }),
+
+  updateWeeklyRental: (id: string, body: WeeklyRentalUpdate) =>
+    request<void>(`/admin/weekly-rentals/${id}`, {
+      method: "PATCH",
+      body,
+      auth: true,
+    }),
 
   getAdminRevenue: (signal?: AbortSignal) =>
     request<RevenueReport>("/admin/reports/revenue", { auth: true, signal }),

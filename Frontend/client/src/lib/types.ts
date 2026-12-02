@@ -176,6 +176,12 @@ export interface UserUpdate {
   is_active?: boolean;
 }
 
+export interface WeeklyRentalUpdate {
+  paid_at?: string;
+  released_at?: string;
+  due_at?: string;
+}
+
 export type ClosureKind = "hours" | "full_day";
 
 export type ClosureBufferMinutes = 0 | 30 | 60;

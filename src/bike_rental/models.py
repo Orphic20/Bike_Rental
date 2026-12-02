@@ -645,3 +645,9 @@ class AdminUserUpdate(SQLModel):
     role: Optional[RoleName] = None
     is_active: Optional[bool] = None
 
+
+class AdminWeeklyRentalUpdate(SQLModel):
+    paid_at: Optional[datetime] = None
+    released_at: Optional[datetime] = None
+    due_at: Optional[datetime] = None
+

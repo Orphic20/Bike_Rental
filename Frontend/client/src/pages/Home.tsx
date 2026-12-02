@@ -3366,6 +3366,13 @@ function localDateTimeToIso(value: string): string {
   return new Date(value).toISOString();
 }
 
+function isoToLocalDateTime(value: string | null): string {
+  if (!value) return "";
+  const date = new Date(value);
+  const local = new Date(date.getTime() - date.getTimezoneOffset() * 60_000);
+  return local.toISOString().slice(0, 16);
+}
+
 function localDateStartIso(value: string): string {
   return new Date(`${value}T00:00:00`).toISOString();
 }
@@ -3747,6 +3754,11 @@ function AdminView() {
   const [shopBusy, setShopBusy] = useState(false);
   const [userQuery, setUserQuery] = useState("");
   const [userBusyId, setUserBusyId] = useState<string | null>(null);
+  const [editingTrackerId, setEditingTrackerId] = useState<string | null>(null);
+  const [trackerPaidAt, setTrackerPaidAt] = useState("");
+  const [trackerStartedAt, setTrackerStartedAt] = useState("");
+  const [trackerDueAt, setTrackerDueAt] = useState("");
+  const [trackerSaving, setTrackerSaving] = useState(false);
   const formRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
@@ -3894,6 +3906,48 @@ function AdminView() {
         ),
       );
   }, [reservations]);
+
+  const openTrackerEditor = (booking: StaffBooking, rental: Rental) => {
+    if (editingTrackerId === rental.id) {
+      setEditingTrackerId(null);
+      return;
+    }
+    setEditingTrackerId(rental.id);
+    setTrackerPaidAt(isoToLocalDateTime(booking.paid_at));
+    setTrackerStartedAt(isoToLocalDateTime(rental.released_at));
+    setTrackerDueAt(isoToLocalDateTime(rental.due_at));
+  };
+
+  const saveTrackerEdit = async (booking: StaffBooking, rental: Rental) => {
+    const body: { paid_at?: string; released_at?: string; due_at?: string } = {};
+    if (booking.paid_at && trackerPaidAt) {
+      body.paid_at = localDateTimeToIso(trackerPaidAt);
+    }
+    if (rental.released_at && trackerStartedAt) {
+      body.released_at = localDateTimeToIso(trackerStartedAt);
+    }
+    if (rental.due_at && trackerDueAt) {
+      body.due_at = localDateTimeToIso(trackerDueAt);
+    }
+    if (!Object.keys(body).length) {
+      toast.warning("There are no recorded times to correct yet");
+      return;
+    }
+    setTrackerSaving(true);
+    try {
+      await api.updateWeeklyRental(rental.id, body);
+      toast.success("Weekly tracker updated");
+      setEditingTrackerId(null);
+      reloadReservations();
+      reloadAudit();
+    } catch (cause) {
+      toast.error(
+        cause instanceof ApiError ? cause.message : "Could not update the tracker.",
+      );
+    } finally {
+      setTrackerSaving(false);
+    }
+  };
 
   const patchUser = async (account: User, body: { role?: RoleName; is_active?: boolean }, label: string) => {
     setUserBusyId(account.id);
@@ -4254,60 +4308,119 @@ function AdminView() {
               <div className="weekly-tracker-list">
                 {weeklyTracker.map(({ booking, rental, extensions }) => (
                   <article className="weekly-tracker-row" key={rental.id}>
-                    <div className="weekly-tracker-bike">
-                      <span className="weekly-tracker-photo">
-                        <BikeArt
-                          type={rental.bike_type ?? "japanese"}
-                          imageUrl={rental.bike_image_url}
-                          alt={rental.bike_name ?? "Rental bike"}
-                        />
-                      </span>
-                      <div>
-                        <strong>{rental.bike_name ?? "Bike"}</strong>
-                        <span>{booking.customer_name}</span>
-                        <small>{booking.customer_email}</small>
+                    <button
+                      className="weekly-tracker-summary"
+                      type="button"
+                      aria-expanded={editingTrackerId === rental.id}
+                      onClick={() => openTrackerEditor(booking, rental)}
+                    >
+                      <div className="weekly-tracker-bike">
+                        <span className="weekly-tracker-photo">
+                          <BikeArt
+                            type={rental.bike_type ?? "japanese"}
+                            imageUrl={rental.bike_image_url}
+                            alt={rental.bike_name ?? "Rental bike"}
+                          />
+                        </span>
+                        <div>
+                          <strong>{rental.bike_name ?? "Bike"}</strong>
+                          <span>{booking.customer_name}</span>
+                          <small>{booking.customer_email}</small>
+                        </div>
                       </div>
-                    </div>
-                    <dl className="weekly-tracker-dates">
-                      <div>
-                        <dt>Paid</dt>
-                        <dd>
-                          {booking.payment_status === "paid"
-                            ? formatDateTimeLabel(booking.paid_at) ?? "Paid (time unavailable)"
-                            : PAYMENT_STATUS_LABELS[booking.payment_status]}
-                        </dd>
+                      <dl className="weekly-tracker-dates">
+                        <div>
+                          <dt>Paid</dt>
+                          <dd>
+                            {booking.payment_status === "paid"
+                              ? formatDateTimeLabel(booking.paid_at) ?? "Paid (time unavailable)"
+                              : PAYMENT_STATUS_LABELS[booking.payment_status]}
+                          </dd>
+                        </div>
+                        <div>
+                          <dt>Started</dt>
+                          <dd>{formatDateTimeLabel(rental.released_at) ?? "Not released"}</dd>
+                        </div>
+                        <div>
+                          <dt>Current end</dt>
+                          <dd>{formatDateTimeLabel(rental.due_at) ?? "Not set"}</dd>
+                        </div>
+                        <div>
+                          <dt>Status</dt>
+                          <dd>{RENTAL_STATUS_LABELS[rental.status]}</dd>
+                        </div>
+                      </dl>
+                      <div className="weekly-tracker-extensions">
+                        <strong>
+                          Extensions {extensions.length ? `(${extensions.length})` : ""}
+                        </strong>
+                        {extensions.length ? (
+                          extensions.map((extension) => (
+                            <span key={extension.id}>
+                              {extension.rate_selected === "weekly" ? "7 days" : "1 day"} ·{" "}
+                              {PAYMENT_STATUS_LABELS[extension.payment_status]} ·{" "}
+                              {extension.extension_applied_at
+                                ? `applied ${formatDateTimeLabel(extension.extension_applied_at) ?? ""}`
+                                : "awaiting approval"}
+                            </span>
+                          ))
+                        ) : (
+                          <span>No extension requests</span>
+                        )}
                       </div>
-                      <div>
-                        <dt>Started</dt>
-                        <dd>{formatDateTimeLabel(rental.released_at) ?? "Not released"}</dd>
+                    </button>
+                    {editingTrackerId === rental.id && (
+                      <div className="weekly-tracker-editor">
+                        <label className="admin-field">
+                          <span>Payment time</span>
+                          <input
+                            className="admin-input"
+                            type="datetime-local"
+                            value={trackerPaidAt}
+                            disabled={!booking.paid_at || trackerSaving}
+                            onChange={(event) => setTrackerPaidAt(event.target.value)}
+                          />
+                        </label>
+                        <label className="admin-field">
+                          <span>Start time</span>
+                          <input
+                            className="admin-input"
+                            type="datetime-local"
+                            value={trackerStartedAt}
+                            disabled={!rental.released_at || trackerSaving}
+                            onChange={(event) => setTrackerStartedAt(event.target.value)}
+                          />
+                        </label>
+                        <label className="admin-field">
+                          <span>Current end time</span>
+                          <input
+                            className="admin-input"
+                            type="datetime-local"
+                            value={trackerDueAt}
+                            disabled={!rental.due_at || trackerSaving}
+                            onChange={(event) => setTrackerDueAt(event.target.value)}
+                          />
+                        </label>
+                        <div className="weekly-tracker-editor-actions">
+                          <button
+                            className="primary-button"
+                            type="button"
+                            disabled={trackerSaving}
+                            onClick={() => void saveTrackerEdit(booking, rental)}
+                          >
+                            {trackerSaving ? "Saving…" : "Save corrections"}
+                          </button>
+                          <button
+                            className="ghost-action"
+                            type="button"
+                            disabled={trackerSaving}
+                            onClick={() => setEditingTrackerId(null)}
+                          >
+                            Cancel
+                          </button>
+                        </div>
                       </div>
-                      <div>
-                        <dt>Current end</dt>
-                        <dd>{formatDateTimeLabel(rental.due_at) ?? "Not set"}</dd>
-                      </div>
-                      <div>
-                        <dt>Status</dt>
-                        <dd>{RENTAL_STATUS_LABELS[rental.status]}</dd>
-                      </div>
-                    </dl>
-                    <div className="weekly-tracker-extensions">
-                      <strong>
-                        Extensions {extensions.length ? `(${extensions.length})` : ""}
-                      </strong>
-                      {extensions.length ? (
-                        extensions.map((extension) => (
-                          <span key={extension.id}>
-                            {extension.rate_selected === "weekly" ? "7 days" : "1 day"} ·{" "}
-                            {PAYMENT_STATUS_LABELS[extension.payment_status]} ·{" "}
-                            {extension.extension_applied_at
-                              ? `applied ${formatDateTimeLabel(extension.extension_applied_at) ?? ""}`
-                              : "awaiting approval"}
-                          </span>
-                        ))
-                      ) : (
-                        <span>No extension requests</span>
-                      )}
-                    </div>
+                    )}
                   </article>
                 ))}
               </div>

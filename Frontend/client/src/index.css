@@ -697,7 +697,10 @@ button:not(:disabled), a { cursor: pointer; }
 .audit-pagination .ghost-action:disabled { opacity: .4; cursor: not-allowed; }
 .weekly-tracker-card { max-width: 1100px; }
 .weekly-tracker-list { margin-top: 14px; }
-.weekly-tracker-row { display: grid; grid-template-columns: minmax(210px, 1.2fr) minmax(330px, 1.8fr) minmax(180px, 1fr); gap: 20px; align-items: center; padding: 18px 0; border-top: 1px solid #e4e2d7; }
+.weekly-tracker-row { padding: 0; border-top: 1px solid #e4e2d7; }
+.weekly-tracker-summary { display: grid; grid-template-columns: minmax(210px, 1.2fr) minmax(330px, 1.8fr) minmax(180px, 1fr); gap: 20px; align-items: center; width: 100%; padding: 18px 8px; border: 0; background: transparent; color: inherit; font: inherit; text-align: left; cursor: pointer; transition: background .18s ease; }
+.weekly-tracker-summary:hover, .weekly-tracker-summary[aria-expanded="true"] { background: #f1f0e8; }
+.weekly-tracker-summary:focus-visible { outline: 2px solid #c84c3d; outline-offset: -2px; }
 .weekly-tracker-bike { display: flex; align-items: center; gap: 12px; min-width: 0; }
 .weekly-tracker-bike > div { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
 .weekly-tracker-bike strong, .weekly-tracker-bike span, .weekly-tracker-bike small { overflow-wrap: anywhere; }
@@ -711,6 +714,9 @@ button:not(:disabled), a { cursor: pointer; }
 .weekly-tracker-extensions { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
 .weekly-tracker-extensions strong { color: #40584f; font-size: 10px; }
 .weekly-tracker-extensions span { color: #7d8981; font-size: 9px; line-height: 1.4; overflow-wrap: anywhere; }
+.weekly-tracker-editor { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; padding: 16px 8px 20px; background: #f7f5ed; border-top: 1px dashed #d9dbcf; }
+.weekly-tracker-editor-actions { display: flex; align-items: center; gap: 12px; grid-column: 1 / -1; }
+.weekly-tracker-editor .admin-input:disabled { opacity: .55; cursor: not-allowed; }
 .bike-management { max-width: 980px; }
 .bike-table-head, .bike-table-row { grid-template-columns: 2fr 1fr .8fr .9fr auto; }
 .bike-table-row { cursor: pointer; }
@@ -1362,10 +1368,13 @@ button:not(:disabled), a { cursor: pointer; }
     padding: 6px 0 0;
   }
   .page-heading h1 { font-size: clamp(36px, 11vw, 52px); }
-  .weekly-tracker-row { grid-template-columns: 1fr; gap: 14px; }
+  .weekly-tracker-summary { grid-template-columns: 1fr; gap: 14px; padding: 16px 4px; }
   .weekly-tracker-dates { grid-template-columns: 1fr 1fr; }
   .weekly-tracker-bike { align-items: flex-start; }
   .weekly-tracker-photo, .weekly-tracker-photo .bike-art, .weekly-tracker-photo img { width: 88px; height: 66px; min-width: 88px; min-height: 66px; }
+  .weekly-tracker-editor { grid-template-columns: 1fr; padding: 16px 4px; }
+  .weekly-tracker-editor-actions { align-items: stretch; flex-direction: column; }
+  .weekly-tracker-editor-actions .primary-button, .weekly-tracker-editor-actions .ghost-action { justify-content: center; width: 100%; min-height: 42px; }
 }
 
 /* Coastal Utility Atelier — interactive CLSU location module: tactile map surface, clay-red pin card, restrained controls. */
