@@ -995,7 +995,6 @@ function SelectionView({
   pickupDate,
   setPickupDate,
   rate,
-  setRate,
   onContinue,
 }: {
   cart: Bike[];
@@ -1005,7 +1004,6 @@ function SelectionView({
   pickupDate: string | null;
   setPickupDate: (date: string | null) => void;
   rate: RateSelected;
-  setRate: (rate: RateSelected) => void;
   onContinue: () => void;
 }) {
   const { data: bikes, loading, error, reload } = useBikes(pickupDate, rate);
@@ -1444,6 +1442,7 @@ function CustomerView({
   const [referenceNumber, setReferenceNumber] = useState("");
   const [waiver, setWaiver] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  const [showReservationConfirm, setShowReservationConfirm] = useState(false);
   const [confirmed, setConfirmed] = useState<Booking | null>(null);
 
   const total = cart.reduce((sum, bike) => sum + rateFor(bike, rate), 0);
@@ -1508,7 +1507,7 @@ function CustomerView({
       setConfirmed(booking);
       setCart([]);
       bookings.reload();
-      toast.success("Reservation confirmed", {
+      toast.success("Reservation submitted", {
         description: booking.booking_ref
           ? `Reference ${booking.booking_ref}`
           : "We'll have your bike ready.",
@@ -1553,7 +1552,7 @@ function CustomerView({
       }
     }
     if (step < 5) setStep(step + 1);
-    else void submit();
+    else setShowReservationConfirm(true);
   };
 
   if (screen === "rides") {
@@ -1577,12 +1576,13 @@ function CustomerView({
               <span className="confirmation-icon">
                 <CheckCircle2 size={27} />
               </span>
-              <span className="step-overline">Reservation confirmed</span>
+              <span className="step-overline">Reservation submitted</span>
               <h2>{confirmed.booking_ref ?? "Your booking is in."}</h2>
               <p>
+                The owner will review and confirm your reservation.{" "}
                 {confirmed.payment_method === "cash"
-                  ? "Pay the exact total in cash at Bagong Sikat. Your bikes are released once staff records the payment."
-                  : "We'll verify your GCash receipt shortly. Your bikes are released once payment is confirmed."}
+                  ? "Pay the exact total in cash at Bagong Sikat after confirmation."
+                  : "Your GCash receipt will also be verified by staff."}
               </p>
               <div className="review-list">
                 <div>
@@ -2135,6 +2135,70 @@ function CustomerView({
           </div>
         )}
       </main>
+      {showReservationConfirm && (
+        <div
+          className="booking-date-modal-backdrop reservation-confirm-backdrop"
+          role="presentation"
+          onMouseDown={(event) => {
+            if (event.target === event.currentTarget && !submitting) {
+              setShowReservationConfirm(false);
+            }
+          }}
+        >
+          <section
+            className="booking-date-modal reservation-confirm-modal"
+            role="alertdialog"
+            aria-modal="true"
+            aria-labelledby="reservation-confirm-title"
+          >
+            <span className="confirmation-icon">
+              <CalendarDays size={25} />
+            </span>
+            <span className="step-overline">Final confirmation</span>
+            <h2 id="reservation-confirm-title">Confirm this reservation?</h2>
+            <p>Please check the details before we hold the selected bikes.</p>
+            <div className="review-list reservation-confirm-details">
+              <div>
+                <span>Bikes</span>
+                <strong>{cart.map((bike) => bike.name).join(", ")}</strong>
+              </div>
+              <div>
+                <span>Pickup</span>
+                <strong>
+                  {pickupDate ? formatPickupLabel(pickupDate, pickupTime) : "Not set"}
+                </strong>
+              </div>
+              <div>
+                <span>Payment</span>
+                <strong>{payment === "cash" ? "Cash at pickup" : "GCash"}</strong>
+              </div>
+              <div>
+                <span>Total</span>
+                <strong>{formatPeso(total)}</strong>
+              </div>
+            </div>
+            <div className="reservation-confirm-actions">
+              <button
+                className="ghost-action"
+                type="button"
+                disabled={submitting}
+                onClick={() => setShowReservationConfirm(false)}
+              >
+                Go back
+              </button>
+              <button
+                className="primary-button"
+                type="button"
+                disabled={submitting}
+                onClick={() => void submit()}
+              >
+                {submitting ? "Confirming…" : "Yes, confirm reservation"}
+                {!submitting && <Check size={15} />}
+              </button>
+            </div>
+          </section>
+        </div>
+      )}
     </div>
   );
 }
@@ -2294,9 +2358,36 @@ function StaffBookingActions({
   run: (label: string, action: () => Promise<unknown>) => Promise<void>;
   onRejected: () => void;
 }) {
+  const [confirmingReservation, setConfirmingReservation] = useState(false);
   const primary = fullButtons ? "primary-button full-button" : "primary-button";
   return (
     <>
+      {booking.booking_type === "new" &&
+        !booking.reservation_confirmed_at &&
+        booking.rentals.length > 0 &&
+        booking.rentals.every((rental) => rental.status === "reserved") && (
+          <button
+            className={primary}
+            type="button"
+            disabled={busy}
+            onBlur={() => {
+              if (!busy) setConfirmingReservation(false);
+            }}
+            onClick={() => {
+              if (!confirmingReservation) {
+                setConfirmingReservation(true);
+                return;
+              }
+              setConfirmingReservation(false);
+              void run("Reservation confirmed", () =>
+                api.confirmReservation(booking.id),
+              );
+            }}
+          >
+            {confirmingReservation ? "Yes, confirm reservation" : "Confirm reservation"}
+            <Check size={15} />
+          </button>
+        )}
       {booking.payment_method === "cash" &&
         booking.payment_status === "unpaid_pending_pickup" && (
           <button
@@ -2519,6 +2610,37 @@ function MyRides({
               {PAYMENT_STATUS_LABELS[booking.payment_status]}
             </Pill>
           </div>
+
+          {booking.booking_type === "new" && (
+            <div
+              className={
+                booking.reservation_confirmed_at
+                  ? "ride-status-banner owner-confirmed"
+                  : "ride-status-banner"
+              }
+            >
+              <div className="ride-status-mark">
+                {booking.reservation_confirmed_at ? (
+                  <CheckCircle2 size={19} />
+                ) : (
+                  <Clock3 size={19} />
+                )}
+              </div>
+              <div>
+                <span className="micro-label">Owner confirmation</span>
+                <h3>
+                  {booking.reservation_confirmed_at
+                    ? "Reservation confirmed by the owner"
+                    : "Waiting for owner confirmation"}
+                </h3>
+                <p>
+                  {booking.reservation_confirmed_at
+                    ? `Confirmed ${formatDateTimeLabel(booking.reservation_confirmed_at) ?? ""}`
+                    : "The shop will review your requested bikes and pickup schedule."}
+                </p>
+              </div>
+            </div>
+          )}
 
           {toAmount(booking.balance_due) > 0 && (
             <div className="ride-status-banner">
@@ -4947,7 +5069,6 @@ export default function Home() {
           pickupDate={pickupDate}
           setPickupDate={setPickupDate}
           rate={rate}
-          setRate={setRate}
           onContinue={() => goToBooking("booking")}
         />
       )}

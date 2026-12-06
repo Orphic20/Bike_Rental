@@ -118,6 +118,57 @@ def list_staff_bookings(
     return result
 
 
+@router.post("/bookings/{booking_id}/confirm", response_model=BookingRead)
+def confirm_reservation(
+    booking_id: uuid.UUID,
+    user: StaffUser,
+    session: SessionDep,
+) -> BookingRead:
+    booking = session.exec(
+        select(Booking).where(Booking.id == booking_id).with_for_update()
+    ).first()
+    if booking is None:
+        raise HTTPException(status_code=404, detail="Booking not found")
+    if booking.booking_type != BookingType.new:
+        raise HTTPException(status_code=400, detail="Only reservations can be confirmed")
+    if booking.payment_status in (
+        PaymentStatus.cancelled,
+        PaymentStatus.rejected,
+        PaymentStatus.refunded,
+    ):
+        raise HTTPException(status_code=400, detail="This reservation is no longer active")
+
+    rows = session.exec(
+        select(Rental, Bike)
+        .join(Bike, Bike.id == Rental.bike_id)
+        .where(Rental.booking_id == booking.id)
+        .order_by(Rental.id)
+    ).all()
+    if not rows or any(rental.status != RentalStatus.reserved for rental, _ in rows):
+        raise HTTPException(
+            status_code=400,
+            detail="Only unreleased reservations can be confirmed",
+        )
+    if booking.reservation_confirmed_at is None:
+        now = datetime.now(timezone.utc)
+        booking.reservation_confirmed_at = now
+        booking.reservation_confirmed_by = user.id
+        booking.updated_at = now
+        session.add(booking)
+        session.add(
+            AuditLog(
+                actor_id=user.id,
+                action="booking.confirmed",
+                target_table="bookings",
+                target_id=booking.id,
+                details={"booking_ref": booking.booking_ref},
+            )
+        )
+        session.commit()
+        session.refresh(booking)
+    return _to_read(booking, list(rows))
+
+
 @router.post("/bookings/{booking_id}/release", response_model=BookingRead)
 def release_booking(
     booking_id: uuid.UUID,
@@ -131,6 +182,11 @@ def release_booking(
         ).first()
         if booking is None:
             raise HTTPException(status_code=404, detail="Booking not found")
+        if booking.reservation_confirmed_at is None:
+            raise HTTPException(
+                status_code=400,
+                detail="Confirm the reservation before releasing bikes",
+            )
         closed = counter_closed_detail(session)
         if closed:
             raise HTTPException(status_code=409, detail=closed)

@@ -22,7 +22,7 @@ export type PaymentStatus =
 
 export type RateSelected = "daily" | "weekly";
 
-export type BookingType = "new" | "extension";
+type BookingType = "new" | "extension";
 
 export type RentalStatus =
   | "reserved"
@@ -88,6 +88,8 @@ export interface Booking {
   parent_booking_id: string | null;
   rental_id: string | null;
   extension_applied_at: string | null;
+  reservation_confirmed_at: string | null;
+  reservation_confirmed_by: string | null;
   created_at: string | null;
   rentals: Rental[];
 }
@@ -117,7 +119,7 @@ export interface ExtensionCreate {
   gcash_receipt_url?: string | null;
 }
 
-export type SwapStatus = "pending" | "approved" | "rejected" | "completed";
+type SwapStatus = "pending" | "approved" | "rejected" | "completed";
 
 export interface SwapRequest {
   id: string;
@@ -209,7 +211,7 @@ export interface ShopClosureCreate {
   message?: string | null;
 }
 
-export interface ClosureConflict {
+interface ClosureConflict {
   booking_id: string;
   booking_ref: string | null;
   customer_name: string;
@@ -235,7 +237,7 @@ export interface RevenueReport {
   };
 }
 
-export interface AuditLog {
+interface AuditLog {
   id: string;
   actor_id: string | null;
   actor_name: string | null;

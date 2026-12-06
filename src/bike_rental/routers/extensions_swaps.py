@@ -1,7 +1,7 @@
 """Customer extension/swap requests and the corresponding staff decisions."""
 
 import uuid
-from datetime import datetime, time, timedelta, timezone
+from datetime import datetime, timedelta, timezone
 from decimal import Decimal
 
 from fastapi import APIRouter, HTTPException

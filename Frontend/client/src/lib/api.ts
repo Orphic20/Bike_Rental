@@ -274,6 +274,12 @@ export const api = {
       auth: true,
     }),
 
+  confirmReservation: (bookingId: string) =>
+    request<Booking>(`/staff/bookings/${bookingId}/confirm`, {
+      method: "POST",
+      auth: true,
+    }),
+
   returnRental: (rentalId: string) =>
     request<Rental>(`/staff/rentals/${rentalId}/return`, {
       method: "POST",

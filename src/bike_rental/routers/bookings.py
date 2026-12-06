@@ -60,6 +60,8 @@ def _to_read(booking: Booking, rentals: list[tuple[Rental, Bike | None]]) -> Boo
         parent_booking_id=booking.parent_booking_id,
         rental_id=booking.rental_id,
         extension_applied_at=booking.extension_applied_at,
+        reservation_confirmed_at=booking.reservation_confirmed_at,
+        reservation_confirmed_by=booking.reservation_confirmed_by,
         created_at=booking.created_at,
         rentals=[
             RentalRead(

@@ -233,6 +233,12 @@ class Booking(SQLModel, table=True):
     extension_applied_at: Optional[datetime] = Field(
         default=None, sa_column=Column(DateTime(timezone=True))
     )
+    reservation_confirmed_at: Optional[datetime] = Field(
+        default=None, sa_column=Column(DateTime(timezone=True))
+    )
+    reservation_confirmed_by: Optional[uuid.UUID] = Field(
+        default=None, foreign_key="users.id"
+    )
 
     waiver_version: Optional[str] = None
     waiver_accepted_at: Optional[datetime] = Field(
@@ -442,6 +448,8 @@ class BookingRead(SQLModel):
     parent_booking_id: Optional[uuid.UUID] = None
     rental_id: Optional[uuid.UUID] = None
     extension_applied_at: Optional[datetime] = None
+    reservation_confirmed_at: Optional[datetime] = None
+    reservation_confirmed_by: Optional[uuid.UUID] = None
     created_at: Optional[datetime] = None
     rentals: list[RentalRead] = []
 
