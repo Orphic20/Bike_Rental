@@ -21,12 +21,11 @@ from bike_rental.models import (
     Rental,
     RentalStatus,
 )
-from bike_rental.routers.uploads import delete_cloudinary_image
+from bike_rental.routers.uploads import RECEIPT_FOLDER, delete_cloudinary_image
 
 SHOP_TIME_ZONE = ZoneInfo("Asia/Manila")
 SHOP_OPENING_TIME = time(8, 0)
 SHOP_CLOSING_TIME = time(19, 0)
-RECEIPT_FOLDER = "munoz/receipts"
 RECEIPT_RETENTION = timedelta(days=30)
 RECEIPT_PURGE_LIMIT = 10
 RECEIPT_PURGE_BUDGET = timedelta(seconds=25)

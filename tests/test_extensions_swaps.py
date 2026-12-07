@@ -153,3 +153,15 @@ def test_cash_extension_rejects_gcash_fields():
                 gcash_ref_no="123",
             )
         )
+
+
+def test_gcash_extension_rejects_foreign_receipt_url():
+    with pytest.raises(HTTPException, match="Upload the GCash receipt"):
+        _payment_state(
+            ExtensionCreate(
+                rate_selected=RateSelected.daily,
+                payment_method=PaymentMethod.gcash,
+                gcash_ref_no="123",
+                gcash_receipt_url="https://evil.example/slip.png",
+            )
+        )

@@ -406,8 +406,8 @@ class BookingCreate(SQLModel):
     expected_pickup_time: time
     rate_selected: RateSelected
     payment_method: PaymentMethod
-    gcash_ref_no: Optional[str] = None
-    gcash_receipt_url: Optional[str] = None
+    gcash_ref_no: Optional[str] = Field(default=None, max_length=64)
+    gcash_receipt_url: Optional[str] = Field(default=None, max_length=500)
     waiver_version: str
 
 
@@ -457,8 +457,8 @@ class BookingRead(SQLModel):
 class ExtensionCreate(SQLModel):
     rate_selected: RateSelected
     payment_method: PaymentMethod
-    gcash_ref_no: Optional[str] = None
-    gcash_receipt_url: Optional[str] = None
+    gcash_ref_no: Optional[str] = Field(default=None, max_length=64)
+    gcash_receipt_url: Optional[str] = Field(default=None, max_length=500)
 
 
 class SwapRequestCreate(SQLModel):

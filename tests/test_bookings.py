@@ -31,3 +31,8 @@ def test_shop_hours_cover_estimated_pickup_slots():
     assert SHOP_OPENING_TIME == time(8, 0)
     assert SHOP_CLOSING_TIME == time(19, 0)
     assert SHOP_OPENING_TIME <= time(9, 30) <= SHOP_CLOSING_TIME
+
+
+def test_booking_create_limits_gcash_field_length():
+    with pytest.raises(ValidationError):
+        BookingCreate(**_payload(gcash_ref_no="1" * 65))

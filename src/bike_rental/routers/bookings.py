@@ -9,6 +9,7 @@ from sqlmodel import select
 
 from bike_rental.auth import CurrentRole, CurrentUser
 from bike_rental.rate_limit import limit_bookings
+from bike_rental.routers.uploads import is_own_receipt_url
 from bike_rental.availability import (
     BLOCKING_STATUSES,
     existing_window,
@@ -108,6 +109,8 @@ def create_booking(
                 status_code=400,
                 detail="GCash requires a reference number and receipt URL",
             )
+        if not is_own_receipt_url(body.gcash_receipt_url):
+            raise HTTPException(status_code=400, detail="Upload the GCash receipt through the app, then try again")
         payment_status = PaymentStatus.pending_verification
     else:
         if body.gcash_ref_no or body.gcash_receipt_url:

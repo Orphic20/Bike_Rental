@@ -59,3 +59,29 @@ def test_delete_cloudinary_image_uses_extracted_public_id(monkeypatch):
             {"resource_type": "image", "invalidate": True, "timeout": 8},
         )
     ]
+
+
+def test_is_own_receipt_url_requires_our_cloud_and_receipt_folder(monkeypatch):
+    monkeypatch.setattr(uploads.cloudinary.config(), "cloud_name", "shop", raising=False)
+    base = "https://res.cloudinary.com/{}/image/upload/v1/munoz/{}/slip.webp"
+    assert uploads.is_own_receipt_url(base.format("shop", "receipts"))
+    assert not uploads.is_own_receipt_url(base.format("attacker", "receipts"))
+    assert not uploads.is_own_receipt_url(base.format("shop", "bikes"))
+    assert not uploads.is_own_receipt_url("https://evil.example/slip.png")
+    assert not uploads.is_own_receipt_url(None)
+
+
+def test_upload_rejects_oversized_file():
+    import io
+
+    import pytest
+    from fastapi import HTTPException, UploadFile
+    from starlette.datastructures import Headers
+
+    file = UploadFile(
+        io.BytesIO(b""), size=uploads.MAX_UPLOAD_BYTES + 1,
+        headers=Headers({"content-type": "image/png"}),
+    )
+    with pytest.raises(HTTPException) as err:
+        uploads._upload_image(file, folder=uploads.RECEIPT_FOLDER, label="Receipt")
+    assert err.value.status_code == 413

@@ -15,6 +15,9 @@ from bike_rental.rate_limit import limit_uploads
 router = APIRouter(prefix="/uploads", tags=["uploads"])
 logger = logging.getLogger(__name__)
 
+RECEIPT_FOLDER = "munoz/receipts"
+MAX_UPLOAD_BYTES = 8_000_000
+
 
 def _configure_cloudinary() -> None:
     if cloudinary.config().cloud_name:
@@ -32,6 +35,8 @@ def _configure_cloudinary() -> None:
 def _upload_image(file: UploadFile, *, folder: str, label: str) -> dict[str, str]:
     if not file.content_type or not file.content_type.startswith("image/"):
         raise HTTPException(status_code=400, detail=f"{label} must be an image")
+    if file.size is not None and file.size > MAX_UPLOAD_BYTES:
+        raise HTTPException(status_code=413, detail=f"{label} must be under 8 MB")
     _configure_cloudinary()
     result = cloudinary.uploader.upload(
         file.file,
@@ -67,6 +72,15 @@ def cloudinary_public_id(image_url: str | None, *, folder: str) -> str | None:
     return public_id
 
 
+def is_own_receipt_url(url: str | None) -> bool:
+    """True only for receipts stored by /uploads/receipt in this shop's Cloudinary account."""
+    cloud_name = cloudinary.config().cloud_name or os.getenv("CLOUDINARY_CLOUD_NAME")
+    if not cloud_name or cloudinary_public_id(url, folder=RECEIPT_FOLDER) is None:
+        return False
+    # Path is /<cloud_name>/image/upload/...; another account's munoz/receipts must not pass.
+    return urlparse(url).path.split("/")[1] == cloud_name
+
+
 def delete_cloudinary_image(image_url: str | None, *, folder: str) -> bool:
     """Best-effort cleanup after the database no longer references an image."""
     public_id = cloudinary_public_id(image_url, folder=folder)
@@ -92,7 +106,7 @@ def upload_receipt(
     _user: CurrentUser,
     _: None = Depends(limit_uploads),
 ) -> dict[str, str]:
-    return _upload_image(file, folder="munoz/receipts", label="Receipt")
+    return _upload_image(file, folder=RECEIPT_FOLDER, label="Receipt")
 
 
 @router.post("/bike")
