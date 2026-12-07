@@ -1,6 +1,6 @@
 export default function Privacy() {
   return (
-    <main className="privacy-page">
+    <main id="main" className="privacy-page">
       <p className="landing-eyebrow">
         <span className="eyebrow-rule" /> Muñoz Bike Rental
       </p>

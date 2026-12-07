@@ -32,6 +32,19 @@ export default function App() {
       <ThemeProvider defaultTheme="light">
         <AuthProvider>
           <TooltipProvider>
+            <a
+              className="skip-link"
+              href="#main"
+              onClick={(event) => {
+                // Hash navigation fires popstate, which Home treats as "back to landing".
+                event.preventDefault();
+                const main = document.getElementById("main");
+                main?.setAttribute("tabindex", "-1");
+                main?.focus();
+              }}
+            >
+              Skip to content
+            </a>
             <Toaster />
             <Router />
           </TooltipProvider>

@@ -711,7 +711,7 @@ function LandingView({ onBook }: { onBook: (type?: BikeType) => void }) {
   const current = summary.get(activeType);
 
   return (
-    <main className="landing-page">
+    <main id="main" className="landing-page">
       <section className="landing-hero">
         <div className="landing-hero-copy">
           <span className="landing-eyebrow">
@@ -1139,7 +1139,7 @@ function SelectionView({
 
   if (!stylePage) {
     return (
-      <main className="style-page">
+      <main id="main" className="style-page">
         <div className="style-page-head">
           <div>
             <span className="landing-eyebrow">
@@ -1219,7 +1219,7 @@ function SelectionView({
 
   return (
     <>
-      <main className="selection-page">
+      <main id="main" className="selection-page">
         <div className="selection-intro">
           <span className="landing-eyebrow">
             <span className="eyebrow-rule" /> Step 02 · {BIKE_TYPE_LABELS[stylePage]}
@@ -1559,7 +1559,7 @@ function CustomerView({
     return (
       <div className="product-layout">
         <CustomerSidebar screen={screen} setScreen={setScreen} rideCount={activeRides.length} />
-        <main className="product-main">
+        <main id="main" className="product-main">
           <MyRides bookings={bookings} onBookAnother={() => setScreen("booking")} />
         </main>
       </div>
@@ -1570,7 +1570,7 @@ function CustomerView({
     return (
       <div className="product-layout">
         <CustomerSidebar screen={screen} setScreen={setScreen} rideCount={activeRides.length} />
-        <main className="product-main">
+        <main id="main" className="product-main">
           <div className="flow-card">
             <div className="step-panel confirmation-panel">
               <span className="confirmation-icon">
@@ -1657,7 +1657,7 @@ function CustomerView({
   return (
     <div className="product-layout">
       <CustomerSidebar screen={screen} setScreen={setScreen} rideCount={activeRides.length} />
-      <main className="product-main">
+      <main id="main" className="product-main">
         <div className="page-heading">
           <div>
             <span className="micro-label">New reservation</span>
@@ -1766,7 +1766,7 @@ function CustomerView({
                   </div>
                   <div className="field-row">
                     <div className="field-block">
-                      <label>Pick up at</label>
+                      <span className="field-label">Pick up at</span>
                       <span className="select-field">
                         <MapPin size={16} /> Bagong Sikat
                       </span>
@@ -2531,12 +2531,12 @@ function RentalPhaseFiveActions({
       </div>
       {open && (
         <div className="booking-date-modal-backdrop" role="presentation">
-          <section className="booking-date-modal phase-five-modal" role="dialog" aria-modal="true">
-            <button className="booking-date-close" type="button" onClick={() => setOpen(false)}>
+          <section className="booking-date-modal phase-five-modal" role="dialog" aria-modal="true" aria-labelledby="swap-request-title">
+            <button className="booking-date-close" type="button" onClick={() => setOpen(false)} aria-label="Close">
               <X size={15} />
             </button>
             <span className="micro-label">{rental.bike_name ?? "Active rental"}</span>
-            <h2>Request a swap.</h2>
+            <h2 id="swap-request-title">Request a swap.</h2>
             <p>Staff will choose an available replacement bike at the counter.</p>
             <label className="field-block phase-five-reason">
               <span>Reason</span>
@@ -2914,7 +2914,7 @@ function StaffView() {
     return (
       <div className="product-layout ops-layout">
         <StaffOpsNav screen="extensions" {...opsNav} />
-        <main className="product-main">
+        <main id="main" className="product-main">
           <div className="page-heading ops-heading">
             <div>
               <span className="micro-label">Staff decisions</span>
@@ -3044,7 +3044,7 @@ function StaffView() {
     return (
       <div className="product-layout ops-layout">
         <StaffOpsNav screen="swaps" {...opsNav} />
-        <main className="product-main">
+        <main id="main" className="product-main">
           <div className="page-heading ops-heading">
             <div><span className="micro-label">Staff decisions</span><h1>Swap requests.</h1><p>Assign an available bike or reject the request.</p></div>
           </div>
@@ -3114,7 +3114,7 @@ function StaffView() {
     return (
       <div className="product-layout ops-layout">
         <StaffOpsNav screen="reservations" {...opsNav} />
-        <main className="product-main">
+        <main id="main" className="product-main">
           <div className="page-heading ops-heading">
             <div>
               <span className="micro-label">Staff decisions</span>
@@ -3227,7 +3227,7 @@ function StaffView() {
   return (
     <div className="product-layout ops-layout">
       <StaffOpsNav screen="queue" {...opsNav} />
-      <main className="product-main">
+      <main id="main" className="product-main">
         <div className="page-heading ops-heading">
           <div>
             <span className="micro-label">{formatDateLabel(today)}</span>
@@ -4192,7 +4192,7 @@ function AdminView() {
           <ClipboardCheck size={17} /> Audit history
         </button>
       </aside>
-      <main className="product-main">
+      <main id="main" className="product-main">
         <section className={shop && !shop.is_open ? "admin-card shop-status-card is-closed" : "admin-card shop-status-card"}>
           <div className="card-title-row">
             <div>
@@ -5075,7 +5075,7 @@ export default function Home() {
 
       {view === "customer" &&
         (loading && !session ? (
-          <main className="product-main">
+          <main id="main" className="product-main">
             <AsyncNote message="Checking your session…" />
           </main>
         ) : (

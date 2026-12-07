@@ -74,7 +74,7 @@ export default function Extension() {
   };
 
   return (
-    <main className="extension-page">
+    <main id="main" className="extension-page">
       <header className="extension-header">
         <a className="app-brand" href="/">
           <span className="app-brand-mark"><BrandMark /></span>
