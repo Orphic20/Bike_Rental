@@ -1,0 +1,62 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "hero-eyebrow-chip",
+        "value": "*",
+        "files": [
+          "brag-output/composition/index.html"
+        ],
+        "createdAt": "2026-12-07T12:28:34.008Z",
+        "reason": "Claude: video composition mirrors the app's real landing markup and compiled CSS, rendered at 1.5x zoom; already rendered to brag.mp4"
+      },
+      {
+        "rule": "undersized-ui-text",
+        "value": "*",
+        "files": [
+          "brag-output/composition/index.html"
+        ],
+        "createdAt": "2026-12-07T12:28:34.232Z",
+        "reason": "Claude: video composition mirrors the app's real landing markup and compiled CSS, rendered at 1.5x zoom; already rendered to brag.mp4"
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "brag-output/composition/index.html"
+        ],
+        "createdAt": "2026-12-07T12:28:34.471Z",
+        "reason": "Claude: video composition mirrors the app's real landing markup and compiled CSS, rendered at 1.5x zoom; already rendered to brag.mp4"
+      },
+      {
+        "rule": "low-contrast",
+        "value": "*",
+        "files": [
+          "brag-output/composition/index.html"
+        ],
+        "createdAt": "2026-12-07T12:28:34.704Z",
+        "reason": "Claude: video composition mirrors the app's real landing markup and compiled CSS, rendered at 1.5x zoom; already rendered to brag.mp4"
+      },
+      {
+        "rule": "tiny-text",
+        "value": "*",
+        "files": [
+          "brag-output/composition/index.html"
+        ],
+        "createdAt": "2026-12-07T12:28:34.938Z",
+        "reason": "Claude: video composition mirrors the app's real landing markup and compiled CSS, rendered at 1.5x zoom; already rendered to brag.mp4"
+      },
+      {
+        "rule": "kicker-above-heading",
+        "value": "*",
+        "files": [
+          "brag-output/composition/index.html"
+        ],
+        "createdAt": "2026-12-07T12:52:48.373Z",
+        "reason": "Claude: kickers are the app's real 'Step 01/02' and landing eyebrows (Home.tsx), mirrored into the video composition"
+      }
+    ]
+  }
+}
