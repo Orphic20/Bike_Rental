@@ -27,3 +27,6 @@ Thumbs.db
 # 5. Local Database Files
 *.sqlite3
 *.db
+
+# Launch-video build output (frames, renders)
+brag-output/

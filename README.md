@@ -2,6 +2,14 @@
 
 A bike rental system for the shop in Bagong Sikat, Science City of Muñoz.
 
+**[Live site](https://munoz-bike-rental.pages.dev/)** · [20-second demo video](docs/media/demo.mp4)
+
+[![Demo: picking a folding bike and adding it to a group booking](docs/media/demo-poster.jpg)](docs/media/demo.mp4)
+
+| Landing | Catalogue | Reservation |
+|---|---|---|
+| ![Landing page hero](docs/media/landing.jpg) | ![Folding bike catalogue with one bike added to the group booking](docs/media/catalogue.jpg) | ![Reservation steps and confirmation](docs/media/reservation.jpg) |
+
 - **Backend** — FastAPI + SQLModel against Supabase Postgres (`src/bike_rental`)
 - **Frontend** — React 19 + Vite + Tailwind v4 (`Frontend/`)
 - **Auth** — Supabase; the browser holds the session, the API verifies the JWT
