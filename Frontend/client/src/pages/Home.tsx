@@ -4212,6 +4212,18 @@ function AdminView() {
 
   return (
     <div className="product-layout admin-layout">
+      <MobileTabBar
+        label="Admin sections"
+        active={screen}
+        onSelect={setScreen}
+        items={[
+          { id: "overview", label: "Overview", icon: <LayoutDashboard size={20} /> },
+          { id: "tracker", label: "Tracker", icon: <CalendarDays size={20} /> },
+          { id: "bikes", label: "Bikes", icon: <BikeIcon size={20} /> },
+          { id: "users", label: "Users", icon: <Users size={20} /> },
+          { id: "audit", label: "Audit", icon: <ClipboardCheck size={20} /> },
+        ]}
+      />
       <aside className="app-sidebar admin-sidebar">
         <div className="admin-lockup">
           <span className="admin-badge">
