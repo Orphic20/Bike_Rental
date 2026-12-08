@@ -80,6 +80,7 @@ import {
   Clock3,
   CreditCard,
   FileCheck2,
+  House,
   LayoutDashboard,
   LockKeyhole,
   LogOut,
@@ -90,6 +91,7 @@ import {
   Search,
   Settings2,
   ShieldCheck,
+  Ticket,
   UserRound,
   Users,
   WalletCards,
@@ -179,20 +181,70 @@ function byHandoffQueue(a: StaffBooking, b: StaffBooking) {
 
 type OpsScreen = "queue" | "reservations" | "swaps" | "extensions";
 
+// Phone-only bottom navigation (shown under 560px by CSS); desktop keeps the header tabs and sidebars.
+function MobileTabBar<T extends string>({
+  label,
+  items,
+  active,
+  onSelect,
+}: {
+  label: string;
+  items: { id: T; label: string; icon: React.ReactNode; badge?: number }[];
+  active: T | null;
+  onSelect: (id: T) => void;
+}) {
+  return (
+    <nav className="mobile-tab-bar" aria-label={label}>
+      {items.map((item) => (
+        <button
+          key={item.id}
+          type="button"
+          className={active === item.id ? "mobile-tab active" : "mobile-tab"}
+          aria-current={active === item.id ? "page" : undefined}
+          onClick={() => onSelect(item.id)}
+        >
+          <span className="mobile-tab-icon" aria-hidden="true">
+            {item.icon}
+            {item.badge ? <span className="mobile-tab-badge">{item.badge}</span> : null}
+          </span>
+          <span className="mobile-tab-label">
+            {item.label}
+            {item.badge ? <span className="sr-only">, {item.badge} need action</span> : null}
+          </span>
+        </button>
+      ))}
+    </nav>
+  );
+}
+
 function StaffOpsNav({
   screen,
   onScreen,
   initials,
   name,
   roleLabel,
+  badges,
 }: {
   screen: OpsScreen;
   onScreen: (screen: OpsScreen) => void;
   initials: string;
   name: string;
   roleLabel: string;
+  badges: Partial<Record<OpsScreen, number>>;
 }) {
   return (
+    <>
+    <MobileTabBar
+      label="Counter screens"
+      active={screen}
+      onSelect={onScreen}
+      items={[
+        { id: "queue", label: "Queue", icon: <LayoutDashboard size={20} />, badge: badges.queue },
+        { id: "reservations", label: "Reservations", icon: <CalendarDays size={20} />, badge: badges.reservations },
+        { id: "swaps", label: "Swaps", icon: <ClipboardCheck size={20} />, badge: badges.swaps },
+        { id: "extensions", label: "Extensions", icon: <Clock3 size={20} />, badge: badges.extensions },
+      ]}
+    />
     <aside className="app-sidebar ops-sidebar">
       <div className="ops-profile">
         <span className="avatar staff-avatar">{initials || "ST"}</span>
@@ -231,6 +283,7 @@ function StaffOpsNav({
         <Clock3 size={17} /> Extension requests
       </button>
     </aside>
+    </>
   );
 }
 
@@ -473,6 +526,8 @@ function AppHeader({
     .join("");
 
   const closeMenu = () => setMenuOpen(false);
+  // Customers navigate with the bottom tab bar on phones; only staff/admin keep the menu (role switch + sidebars).
+  const hasRoleMenu = role === "staff" || role === "admin";
 
   useEffect(() => {
     const hasSidebar = view === "admin" || view === "staff" || view === "customer";
@@ -576,7 +631,7 @@ function AppHeader({
           {session && profile ? (
             <>
               <button
-                className="header-icon-button"
+                className={hasRoleMenu ? "header-icon-button" : "header-icon-button header-signout-mobile"}
                 onClick={() => {
                   void signOut();
                   toast.success("Signed out");
@@ -607,6 +662,7 @@ function AppHeader({
               <UserRound size={15} /> Sign in
             </button>
           )}
+          {hasRoleMenu && (
           <button
             className={
               view === "admin" || view === "staff" || view === "customer"
@@ -620,6 +676,7 @@ function AppHeader({
           >
             {menuOpen ? <X size={19} /> : <Menu size={19} />}
           </button>
+          )}
         </div>
       </header>
       {scheduleNotice && (
@@ -1417,7 +1474,8 @@ function CustomerView({
   setPickupTime,
   rate,
   setRate,
-  initialScreen,
+  screen,
+  setScreen,
   onBrowse,
 }: {
   cart: Bike[];
@@ -1428,12 +1486,12 @@ function CustomerView({
   setPickupTime: (time: string) => void;
   rate: RateSelected;
   setRate: (rate: RateSelected) => void;
-  initialScreen: string;
+  screen: string;
+  setScreen: (screen: string) => void;
   onBrowse: () => void;
 }) {
   const { profile } = useAuth();
   const bookings = useMyBookings();
-  const [screen, setScreen] = useState(initialScreen);
   const [step, setStep] = useState(1);
   const [payment, setPayment] = useState<PaymentMethod>("cash");
   const [receiptUrl, setReceiptUrl] = useState("");
@@ -2880,8 +2938,17 @@ function StaffView() {
     .slice(0, 2)
     .map((part) => part[0]?.toUpperCase())
     .join("");
+  // Badges mirror what each screen asks staff to act on.
+  const pendingSwapCount = (swaps.data ?? []).filter((request) => request.status === "pending").length;
+  const pendingExtensionCount = (queue.data ?? []).filter(
+    (row) =>
+      row.booking_type === "extension" &&
+      !row.extension_applied_at &&
+      ["unpaid_pending_pickup", "pending_verification", "paid"].includes(row.payment_status),
+  ).length;
   const opsNav = {
     onScreen: setOpsScreen,
+    badges: { queue: needsAttention, swaps: pendingSwapCount, extensions: pendingExtensionCount },
     initials,
     name: profile?.name || "Counter",
     roleLabel: profile?.role === "admin" ? "Admin" : "Staff",
@@ -5088,10 +5155,25 @@ export default function Home() {
             setPickupTime={setPickupTime}
             rate={rate}
             setRate={setRate}
-            initialScreen={customerScreen}
+            screen={customerScreen}
+            setScreen={setCustomerScreen}
             onBrowse={() => setView("selection")}
           />
         ))}
+
+      {(view === "landing" || view === "selection" || view === "customer") &&
+        !(view === "customer" && customerScreen === "booking" && cart.length > 0) && (
+          <MobileTabBar
+            label="Pages"
+            active={view === "customer" ? "rides" : view}
+            onSelect={(id) => (id === "rides" ? goToBooking("rides") : setView(id))}
+            items={[
+              { id: "landing", label: "Home", icon: <House size={20} /> },
+              { id: "selection", label: "Bikes", icon: <BikeIcon size={20} /> },
+              { id: "rides", label: "My rides", icon: <Ticket size={20} /> },
+            ]}
+          />
+        )}
 
       {view === "staff" && <StaffView />}
       {view === "admin" && <AdminView />}

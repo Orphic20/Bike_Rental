@@ -45,7 +45,8 @@ export default function App() {
             >
               Skip to content
             </a>
-            <Toaster />
+            {/* Lift phone toasts above the bottom tab bar. */}
+            <Toaster mobileOffset={{ bottom: "calc(76px + env(safe-area-inset-bottom, 0px))" }} />
             <Router />
           </TooltipProvider>
         </AuthProvider>
