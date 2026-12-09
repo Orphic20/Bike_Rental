@@ -135,6 +135,13 @@ const TYPE_COPY: Record<BikeType, { tint: string; tagline: string; blurb: string
   },
 };
 
+const WEEKLY_START_RULE = "Weekly rentals start on a Sunday or Monday";
+
+function isWeeklyStartDay(iso: string) {
+  const [year, month, day] = iso.split("-").map(Number);
+  return [0, 1].includes(new Date(year, month - 1, day).getDay());
+}
+
 function rateFor(bike: Bike, rate: RateSelected): number {
   return toAmount(rate === "weekly" ? bike.weekly_rate : bike.daily_rate);
 }
@@ -1505,6 +1512,7 @@ function CustomerView({
 
   const total = cart.reduce((sum, bike) => sum + rateFor(bike, rate), 0);
   const weeklyUnavailable = cart.some((bike) => bike.weekly_rate === null);
+  const weeklyWrongDay = Boolean(pickupDate) && !isWeeklyStartDay(pickupDate!);
   const activeRides =
     bookings.data?.filter((booking) =>
       booking.rentals.some((rental) =>
@@ -1550,6 +1558,11 @@ function CustomerView({
       setStep(1);
       return;
     }
+    if (rate === "weekly" && weeklyWrongDay) {
+      toast.warning(WEEKLY_START_RULE, { description: "Pick a Sunday or Monday, or use the daily rate." });
+      setStep(1);
+      return;
+    }
     setSubmitting(true);
     try {
       const booking = await api.createBooking({
@@ -1589,6 +1602,10 @@ function CustomerView({
     }
     if (step === 1 && !pickupTime) {
       toast.warning("Choose an estimated pickup time");
+      return;
+    }
+    if (step === 2 && rate === "weekly" && weeklyWrongDay) {
+      toast.warning(WEEKLY_START_RULE, { description: "Pick a Sunday or Monday, or use the daily rate." });
       return;
     }
     if (step === 3 && !waiver) {
@@ -1785,7 +1802,8 @@ function CustomerView({
                       <h2>When are you riding?</h2>
                       <p>
                         Pick a date and an estimated arrival. Return time is set at the
-                        counter.
+                        counter. Renting for a week? Weekly rentals start on a Sunday or
+                        Monday.
                       </p>
                     </div>
                     <CalendarDays size={23} />
@@ -1878,7 +1896,7 @@ function CustomerView({
                     </button>
                     <button
                       className={rate === "weekly" ? "rate-choice selected" : "rate-choice"}
-                      disabled={weeklyUnavailable}
+                      disabled={weeklyUnavailable || weeklyWrongDay}
                       onClick={() => setRate("weekly")}
                     >
                       <span className="choice-radio" />
@@ -1887,7 +1905,9 @@ function CustomerView({
                         <small>
                           {weeklyUnavailable
                             ? "One of your bikes has no weekly rate"
-                            : "Best value for a longer stay"}
+                            : weeklyWrongDay
+                              ? `Starts Sunday or Monday only. Your pickup is ${formatDateLabel(pickupDate!)}.`
+                              : "7 days, starting Sunday or Monday"}
                         </small>
                       </span>
                       <b>

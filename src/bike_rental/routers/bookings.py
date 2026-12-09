@@ -14,6 +14,7 @@ from bike_rental.availability import (
     BLOCKING_STATUSES,
     existing_window,
     overlapping_full_day_closure,
+    weekly_start_ok,
     window,
     windows_overlap,
 )
@@ -101,6 +102,14 @@ def create_booking(
         raise HTTPException(
             status_code=400,
             detail="Estimated pickup must be between 8:00 AM and 7:00 PM",
+        )
+
+    if body.rate_selected == RateSelected.weekly and not weekly_start_ok(
+        body.expected_pickup_date
+    ):
+        raise HTTPException(
+            status_code=400,
+            detail="Weekly rentals start on a Sunday or Monday",
         )
 
     if body.payment_method == PaymentMethod.gcash:

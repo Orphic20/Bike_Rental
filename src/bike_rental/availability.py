@@ -35,6 +35,11 @@ def span_days(rate: RateSelected) -> int:
     return 7 if rate == RateSelected.weekly else 1
 
 
+def weekly_start_ok(start: date) -> bool:
+    """Weekly rentals start on a Sunday or Monday (Python: Mon=0, Sun=6)."""
+    return start.weekday() in (0, 6)
+
+
 def window(start: date, rate: RateSelected) -> tuple[date, date]:
     """Half-open [start, end): daily = 1 day, weekly = 7 days."""
     return start, start + timedelta(days=span_days(rate))
