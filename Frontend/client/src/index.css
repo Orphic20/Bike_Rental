@@ -436,7 +436,7 @@ main[id] { scroll-margin-top: 12px; }
 .step-panel-head p { color: #7b8780; font-size: 12px; line-height: 1.5; margin: 0; }
 .step-overline { color: #c84c3d; text-transform: uppercase; letter-spacing: .17em; font-weight: 800; font-size: 9px; }
 .date-choice-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-top: 31px; }
-.date-choice, .payment-option { display: flex; align-items: flex-start; gap: 12px; border: 1px solid #dedfd6; background: #f8f6ef; color: #344b44; padding: 17px; text-align: left; transition: border .2s ease, background .2s ease, transform .2s ease; }
+.date-choice, .payment-option { display: flex; align-items: flex-start; gap: 12px; border: 1px solid #dedfd6; background: #f8f6ef; color: #344b44; padding: 17px; text-align: left; transition: border .2s ease, background .2s ease, transform .2s ease, scale 160ms cubic-bezier(.23,1,.32,1); }
 @media (hover: hover) and (pointer: fine){ .date-choice:hover, .payment-option:hover { transform: translateY(-2px); border-color: #adc0aa; } }
 .date-choice.selected, .payment-option.selected { border-color: #c84c3d; background: #fff8f1; box-shadow: inset 3px 0 #c84c3d; }
 .choice-radio, .payment-radio { width: 13px; height: 13px; flex: none; border: 1px solid #bec9ba; border-radius: 50%; margin-top: 2px; position: relative; }
@@ -592,7 +592,7 @@ main[id] { scroll-margin-top: 12px; }
 .ops-toolbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 16px; }
 .ops-search { flex: 1 1 220px; min-width: 0; border: 1px solid #d4dbd1; background: #fffef9; color: #304a41; padding: 10px 12px; font: inherit; font-size: 12px; }
 .ops-tabs { display: flex; flex-wrap: wrap; gap: 6px; }
-.ops-tab { border: 1px solid #d8ded5; background: transparent; color: #617268; padding: 8px 12px; font-size: 10px; font-weight: 700; letter-spacing: .02em; }
+.ops-tab { border: 1px solid #d8ded5; background: transparent; color: #617268; padding: 8px 12px; font-size: 10px; font-weight: 700; letter-spacing: .02em; transition: scale 160ms cubic-bezier(.23,1,.32,1); }
 .ops-tab.active { background: #304a41; color: #fffaf2; border-color: #304a41; }
 .image-preview-trigger { display: block; margin: 0; padding: 0; border: 0; background: transparent; cursor: zoom-in; }
 .image-preview-backdrop { position: fixed; inset: 0; z-index: 80; display: grid; place-items: center; padding: 22px; background: rgba(18, 32, 28, .78); }
@@ -1153,7 +1153,7 @@ main[id] { scroll-margin-top: 12px; }
 .selection-topline { display: flex; align-items: center; justify-content: space-between; color: #859188; border-top: 1px solid #d6d9cf; border-bottom: 1px solid #d6d9cf; padding: 13px 0; text-transform: uppercase; letter-spacing: .13em; font-size: 9px; }
 .selection-topline span:first-child { color: #a36d5b; font-weight: 800; }
 .selection-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 13px; margin-top: 24px; }
-.selection-card { padding: 0; border: 1px solid #dcdfd6; background: #fbf9f3; text-align: left; min-width: 0; width: 100%; font: inherit; color: inherit; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: rgba(200,76,61,.18); transition: transform .22s cubic-bezier(.23,1,.32,1), border-color .2s ease, box-shadow .2s ease; }
+.selection-card { padding: 0; border: 1px solid #dcdfd6; background: #fbf9f3; text-align: left; min-width: 0; width: 100%; font: inherit; color: inherit; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: rgba(200,76,61,.18); transition: transform .22s cubic-bezier(.23,1,.32,1), border-color .2s ease, box-shadow .2s ease, scale 160ms cubic-bezier(.23,1,.32,1); }
 @media (hover: hover) {
   .selection-card:hover { transform: translateY(-4px); border-color: #b3c2af; box-shadow: 0 15px 25px rgba(52,75,61,.08); }
 }
@@ -1200,7 +1200,7 @@ main[id] { scroll-margin-top: 12px; }
 
 /* Coastal Utility Atelier cart layer: make multi-bike selection feel like a calm, tactile counter service. */
 .style-switcher { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 20px 0 22px; }
-.style-switch { border: 1px solid #d9ded5; background: #f7f5ed; color: #718078; text-align: left; padding: 12px 12px 11px; display: grid; grid-template-columns: 1fr auto; gap: 3px 6px; transition: border-color .2s ease, background .2s ease, transform .2s ease; }
+.style-switch { border: 1px solid #d9ded5; background: #f7f5ed; color: #718078; text-align: left; padding: 12px 12px 11px; display: grid; grid-template-columns: 1fr auto; gap: 3px 6px; transition: border-color .2s ease, background .2s ease, transform .2s ease, scale 160ms cubic-bezier(.23,1,.32,1); }
 .style-switch span { color: #466057; font-family: "Fraunces", Georgia, serif; font-size: 15px; font-weight: 600; letter-spacing: -.035em; }
 .style-switch small { grid-column: 1 / 2; color: #99a29b; font-size: 9px; }
 .style-switch svg { grid-column: 2; grid-row: 1 / span 2; align-self: center; }
@@ -1299,7 +1299,7 @@ main[id] { scroll-margin-top: 12px; }
 @media (max-width: 560px) { .summary-cart-item { grid-template-columns: 44px minmax(0, 1fr) auto; }.summary-cart-thumb { height: 42px; }.summary-cart-copy strong { font-size: 13px; } }
 
 /* Coastal Utility Atelier rate step: reduce the decision to two calm, high-contrast choices. */
-.rate-only-panel { min-height: 390px; }.rate-choice-stack { display: flex; flex-direction: column; gap: 11px; margin-top: 28px; }.rate-choice { width: 100%; display: grid; grid-template-columns: 19px minmax(0, 1fr) auto; align-items: center; gap: 13px; border: 1px solid #d8ded5; background: #fbfaf5; padding: 18px 19px; text-align: left; transition: border-color .2s ease, background .2s ease, transform .2s ease; }@media (hover: hover) and (pointer: fine){ .rate-choice:hover { transform: translateY(-2px); border-color: #9cb49e; } }.rate-choice.selected { background: #e5eee0; border-color: #78977e; }.rate-choice .choice-radio { width: 16px; height: 16px; border: 1px solid #9dab9f; border-radius: 50%; position: relative; }.rate-choice.selected .choice-radio { border-color: #c84c3d; background: #c84c3d; box-shadow: inset 0 0 0 4px #e5eee0; }.rate-choice > span:nth-child(2) { display: flex; flex-direction: column; gap: 5px; }.rate-choice strong { color: #304a41; font-family: "Fraunces", Georgia, serif; font-size: 21px; letter-spacing: -.045em; }.rate-choice small { color: #819087; font-size: 10px; }.rate-choice > b { color: #c84c3d; font-size: 11px; white-space: nowrap; }.rate-cart-note { display: flex; align-items: center; gap: 10px; margin-top: 22px; padding: 13px 15px; background: #f2f3eb; color: #6c7d72; }.rate-cart-note svg { color: #b66b59; }.rate-cart-note span { display: flex; flex-direction: column; gap: 3px; }.rate-cart-note strong { color: #466057; font-size: 11px; }.rate-cart-note small { color: #8b978f; font-size: 9px; }
+.rate-only-panel { min-height: 390px; }.rate-choice-stack { display: flex; flex-direction: column; gap: 11px; margin-top: 28px; }.rate-choice { width: 100%; display: grid; grid-template-columns: 19px minmax(0, 1fr) auto; align-items: center; gap: 13px; border: 1px solid #d8ded5; background: #fbfaf5; padding: 18px 19px; text-align: left; transition: border-color .2s ease, background .2s ease, transform .2s ease, scale 160ms cubic-bezier(.23,1,.32,1); }@media (hover: hover) and (pointer: fine){ .rate-choice:hover { transform: translateY(-2px); border-color: #9cb49e; } }.rate-choice.selected { background: #e5eee0; border-color: #78977e; }.rate-choice .choice-radio { width: 16px; height: 16px; border: 1px solid #9dab9f; border-radius: 50%; position: relative; }.rate-choice.selected .choice-radio { border-color: #c84c3d; background: #c84c3d; box-shadow: inset 0 0 0 4px #e5eee0; }.rate-choice > span:nth-child(2) { display: flex; flex-direction: column; gap: 5px; }.rate-choice strong { color: #304a41; font-family: "Fraunces", Georgia, serif; font-size: 21px; letter-spacing: -.045em; }.rate-choice small { color: #819087; font-size: 10px; }.rate-choice > b { color: #c84c3d; font-size: 11px; white-space: nowrap; }.rate-cart-note { display: flex; align-items: center; gap: 10px; margin-top: 22px; padding: 13px 15px; background: #f2f3eb; color: #6c7d72; }.rate-cart-note svg { color: #b66b59; }.rate-cart-note span { display: flex; flex-direction: column; gap: 3px; }.rate-cart-note strong { color: #466057; font-size: 11px; }.rate-cart-note small { color: #8b978f; font-size: 9px; }
 @media (max-width: 560px) { .rate-choice { grid-template-columns: 18px minmax(0, 1fr); padding: 15px; }.rate-choice > b { grid-column: 2; }.rate-choice strong { font-size: 19px; } }
 
 /* Coastal Utility Atelier explore-first flow: date is a lightweight concierge prompt, while the catalog remains the main stage. */
@@ -1538,3 +1538,16 @@ main[id] { scroll-margin-top: 12px; }
   .app-shell:has(.mobile-tab-bar) { --tab-bar-h: calc(64px + env(safe-area-inset-bottom, 0px)); padding-bottom: var(--tab-bar-h); }
   .header-signout-mobile { display: grid; }
 }
+
+/* Press feedback for tappable choices. `scale` composes with hover translate instead of replacing it. */
+:is(.date-choice, .payment-option, .rate-choice, .selection-card, .style-switch, .ops-tab):not(:disabled):active { scale: .97; }
+
+/* Booking steps slide in from the side they come from. */
+.flow-card[data-step-dir] > .step-panel { animation: step-in-forward 220ms cubic-bezier(.23,1,.32,1) both; }
+.flow-card[data-step-dir="back"] > .step-panel { animation-name: step-in-back; }
+@keyframes step-in-forward { from { opacity: 0; transform: translateX(12px); } }
+@keyframes step-in-back { from { opacity: 0; transform: translateX(-12px); } }
+
+/* Confirms a bike was added to the booking. */
+.cart-action-check { animation: check-in 150ms cubic-bezier(.23,1,.32,1) both; }
+@keyframes check-in { from { opacity: 0; scale: .6; } }

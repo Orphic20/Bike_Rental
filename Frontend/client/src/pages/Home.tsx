@@ -1375,7 +1375,7 @@ function SelectionView({
                         <span className={selected ? "cart-action added" : "cart-action"}>
                           {selected ? (
                             <>
-                              <Check size={14} /> Added
+                              <Check className="cart-action-check" size={14} /> Added
                             </>
                           ) : blocked ? (
                             "Unavailable"
@@ -1499,7 +1499,13 @@ function CustomerView({
 }) {
   const { profile } = useAuth();
   const bookings = useMyBookings();
-  const [step, setStep] = useState(1);
+  const [step, setStepValue] = useState(1);
+  // Direction drives the step slide: Next/forward from the right, Back from the left.
+  const [stepDir, setStepDir] = useState<"forward" | "back">("forward");
+  const setStep = (next: number) => {
+    setStepDir(next >= step ? "forward" : "back");
+    setStepValue(next);
+  };
   const [payment, setPayment] = useState<PaymentMethod>("cash");
   const [receiptUrl, setReceiptUrl] = useState("");
   const [receiptName, setReceiptName] = useState("");
@@ -1763,7 +1769,7 @@ function CustomerView({
           </div>
         ) : (
           <div className="flow-layout">
-            <section className="flow-card">
+            <section className="flow-card" data-step-dir={stepDir}>
               <div className="flow-steps">
                 {(
                   [
